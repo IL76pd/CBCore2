@@ -1,40 +1,34 @@
-from pydantic import BaseModel, field_validator, computed_field
-import time
+from pydantic import BaseModel, field_validator, computed_field, Field
+from time import time
+from pymongo import MongoClient
+
 
 
 class Transaction(BaseModel):
-    type: 0 | 1 | 2
-    nounce: int
+    type: int = Field(ge=0, le=3)
+    nounce: int = Field(ge=0)
     from_id: int
-    to_id: int
-    amount: int
+    to_id: int | None
+    amount: int | None = Field(ge=0)
+    asset: str = Field(max_length=5)
+    gas_limit: int = Field(gt=0)
+    gas_price: int = Field(gt=0)
+    data: str | None = Field(max_length=100)
+    timestamp: float = Field(default_factory=lambda: time())
 
-    @field_validator("nounce", mode="before")
-    def validate_nounce(cls, value):
-        if value < 0:
-            raise ValueError("The user nounce must be more than 0")
-        return abs(value)
+class Block(BaseModel):
+    index: int = Field(ge=0)
+    parent_hash: str = Field(max_length=32)
+    state_hash: str = Field(max_length=32)
+    timestamp: float = Field(default_factory=lambda: time())
+    tx: list[Transaction] = Field(min_length=5)
 
-    @field_validator("type", mode="before")
-    def validate_type(cls, value):
-        if value < 0 or value > 2:
-            raise ValueError("The type field must be a number between 0 and 2")
-        return value
+# class Blockchain():
+#     def __init__(self, ) -> None:
 
-    @field_validator("amount", mode="before")
-    def validate_amount(cls, value):
-        if value < 0:
-            raise ValueError("The transfer amount must be more than 0")
-        return abs(value)
-
-    @computed_field
-    def timestamp(self) -> float:
-        return time.time()
-
-    def get_dict(self) -> dict:
-        return self.__dict__
 
 
 if __name__ == "__main__":
-    a = Transaction(type=0, from_id=8592498, to_id=45387, amount=45, nounce=4)
-    print(a.get_dict())
+    t = Transaction(type=0, nounce=2, from_id=303453, to_id=4545435, amount=45, asset="CBC", gas_limit=2000, gas_price=67, data="gdfgsdfgdfgdg")
+    print(t.model_dump())
+    
