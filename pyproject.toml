@@ -8,4 +8,5 @@ dependencies = [
     "fastapi>=0.124.0",
     "pydantic>=2.12.5",
     "pymongo>=4.15.5",
+    "tinydb>=4.8.2",
 ]
